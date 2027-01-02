@@ -1263,7 +1263,7 @@ public class RestActions {
     }
 
     private void prepareRequestBody(RequestSpecBuilder builder, Object body, ContentType contentType) {
-        if (body instanceof String bodyString && bodyString.contains("\n")) {
+        if (body instanceof String bodyString) {
             builder.setBody(bodyString);
         } else if (body instanceof JSONObject || body instanceof JSONArray) {
             builder.setBody(body.toString());
@@ -1272,7 +1272,7 @@ public class RestActions {
                 switch (contentType) {
                     case JSON ->
                         // Serialize POJOs with SHAFT's Jackson mapper (as on the response side) so Jackson annotations are honored.
-                            builder.setBody(serializeJsonRequestBody(body));
+                            builder.setBody(JACKSON_MAPPER.writeValueAsString(body));
                     case XML ->
                         //   "application/xml", "text/xml", "application/xhtml+xml" ->
                             builder.setBody(body, ObjectMapperType.JAXB);
@@ -1282,13 +1282,6 @@ public class RestActions {
                 failAction("Issue with parsing body content", rootCauseException);
             }
         }
-    }
-
-    private static String serializeJsonRequestBody(Object body) throws JacksonException {
-        if (body instanceof String stringBody) {
-            return stringBody;
-        }
-        return JACKSON_MAPPER.writeValueAsString(body);
     }
 
     private void prepareRequestBody(RequestSpecBuilder builder, List<List<Object>> parameters,

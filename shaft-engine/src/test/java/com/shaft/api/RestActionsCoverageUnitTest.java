@@ -198,6 +198,13 @@ public class RestActionsCoverageUnitTest {
     }
 
     @Test
+    public void xmlBodyOnOneLineShouldBeSentAsItIs() {
+        RequestSpecification specs = new RestActions("http://localhost").prepareRequestSpecs(null, null, "<id>5</id>",
+                ContentType.XML, Map.of(), Map.of(), RestAssuredConfig.config(), true, true);
+        Assert.assertEquals(((FilterableRequestSpecification) specs).<String>getBody(), "<id>5</id>");
+    }
+
+    @Test
     public void prepareRequestSpecsCoversBodyMapQueryFormAndMultipartParameterBranches() throws Exception {
         RestActions actions = new RestActions("http://localhost/");
         Map<String, String> headers = new LinkedHashMap<>();
